@@ -32,11 +32,16 @@ dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);co
 <script>
 const seed=[
 ["FutureTools","https://futuretools.io","发现有用的新 AI 工具","找AI工具"],["There's An AI For That","https://theresanaiforthat.com","按需求找 AI 工具，几乎什么都有","找AI工具"],["Hugging Face Spaces","https://huggingface.co/spaces","免费试社区做的 AI 模型演示","找AI工具"],
-["Perplexity","https://www.perplexity.ai","AI 搜索，直接给答案和来源","搜索和学习"],["NotebookLM","https://notebooklm.google","上传 PDF 和讲义，帮你总结学习","搜索和学习"],["Consensus","https://consensus.app","只从学术论文里找答案","搜索和学习"],["roadmap.sh","https://roadmap.sh","编程等技能的学习路线图","搜索和学习"],
-["Gamma","https://gamma.app","一句话生成 PPT 和文档","做内容"],["Napkin AI","https://www.napkin.ai","把文字变成图表和流程图","做内容"],["Ideogram","https://ideogram.ai","生成带准确文字的图片，做封面很强","做内容"],["Suno","https://suno.com","AI 生成音乐","做内容"],["ElevenLabs","https://elevenlabs.io","高质量 AI 配音和语音生成","做内容"],
+["Arena","https://arena.ai","免费盲测对比各家顶级模型，同一个问题看谁答得好","主力AI"],["Claude","https://claude.ai","写长文、改稿、分析长文档很稳，免费版够日常用","主力AI"],["Gemini","https://gemini.google.com","看图、查资料、和 Google 文档联动，免费额度大方","主力AI"],["DeepSeek","https://chat.deepseek.com","中文推理和写代码能力强，免费使用","主力AI"],["Google AI Studio","https://aistudio.google.com","Google 新模型常先在这里开放试用，适合尝鲜","主力AI"],
+["Perplexity","https://www.perplexity.ai","AI 搜索，直接给答案和来源","搜索和学习"],["Gemini Notebook","https://notebook.google.com","原 NotebookLM，上传 PDF 和讲义，帮你总结学习","搜索和学习"],["Consensus","https://consensus.app","只从学术论文里找答案","搜索和学习"],["Elicit","https://elicit.com","从学术论文里提取结论和证据，做文献综述省时间","搜索和学习"],["roadmap.sh","https://roadmap.sh","编程等技能的学习路线图","搜索和学习"],
+["Gamma","https://gamma.app","一句话生成 PPT 和文档","做内容"],["Napkin AI","https://www.napkin.ai","把文字变成图表和流程图","做内容"],["Ideogram","https://ideogram.ai","生成带准确文字的图片，做封面很强","做内容"],["Suno","https://suno.com","AI 生成音乐","做内容"],["ElevenLabs","https://elevenlabs.io","高质量 AI 配音和语音生成","做内容"],["Bolt.new","https://bolt.new","描述想法就能生成可运行的网页应用","做内容"],["Canva","https://www.canva.com","海报、封面、简历、社媒图，模板多，免费版够用","做内容"],
 ["TinyWow","https://tinywow.com","PDF、图片等日常小工具合集","日常工具"],["PDF24 Tools","https://www.pdf24.org","免费 PDF 压缩、合并、转换","日常工具"],["CloudConvert","https://cloudconvert.com","200 多种文件格式互转","日常工具"],["Unsplash","https://unsplash.com","免费高清摄影图片","日常工具"],["Pixabay","https://pixabay.com","免费图片、视频和插画素材","日常工具"],["Goblin Tools","https://goblin.tools","把大任务拆成小步骤，治拖延","日常工具"]
-].map((a,i)=>({id:"s"+i,name:a[0],url:a[1],desc:a[2],cat:a[3],star:false}));
+].map(a=>({id:a[1],name:a[0],url:a[1],desc:a[2],cat:a[3],star:false}));
 let items;try{items=JSON.parse(localStorage.getItem("bookmarks"))||seed}catch(e){items=seed}
+// Merge newly added seed sites into returning visitors' saved list, and refresh renamed ones.
+const nb=items.find(x=>x.name==="NotebookLM");if(nb){const s=seed.find(x=>x.name==="Gemini Notebook");nb.name=s.name;nb.url=s.url;nb.desc=s.desc;nb.id=s.id}
+seed.forEach(s=>{if(!items.some(x=>x.url===s.url))items.push(s)});
+localStorage.setItem("bookmarks",JSON.stringify(items));
 let filter="全部";
 const grid=document.getElementById("grid"),chips=document.getElementById("chips"),q=document.getElementById("q");
 function save(){localStorage.setItem("bookmarks",JSON.stringify(items))}
