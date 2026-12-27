@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>有用网站收藏页</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f9;--card:#fff;--text:#16181d;--muted:#68707d;--line:#e3e6eb;--accent:#2563eb}
+@media(prefers-color-scheme:dark){:root{--bg:#111318;--card:#1b1e26;--text:#f2f4f8;--muted:#a5adba;--line:#2b303c;--accent:#7aa7ff}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:1080px;margin:auto;padding:32px 18px 80px}h1{font-size:32px;margin:0 0 8px}.sub{color:var(--muted);margin:0 0 22px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}input,select,button{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);color:var(--text)}
+input[type=search]{flex:1;min-width:220px}button{cursor:pointer}.chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;position:relative}
+.card a{color:var(--text);text-decoration:none;font-weight:700;font-size:18px;word-break:break-word}.card a:hover{color:var(--accent)}
+.desc{color:var(--muted);line-height:1.55;min-height:48px}.domain{color:var(--muted);font-size:13px;word-break:break-all}
+.tag{display:inline-block;margin-top:10px;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.star,.del{position:absolute;top:10px;border:0;background:transparent;padding:4px;font-size:18px}.star{right:38px;color:#f5a623}.del{right:10px;color:var(--muted)}
+.notice{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;line-height:1.7}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);width:min(440px,92vw)}dialog label{display:block;margin:12px 0}dialog input,dialog select{width:100%;margin-top:6px}
+.add{position:fixed;right:22px;bottom:22px;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:13px 18px;box-shadow:0 8px 24px #0003}
+</style></head><body><main>
+<h1>有用网站收藏页</h1><p class="sub">按分类整理的好用网站。可以搜索、筛选、星标，也可以自己添加收藏（保存在浏览器本地）。研究笔记见 <a href="research.html">低价 GPT 会员市场研究笔记</a>。</p>
+<div class="bar"><input id="q" type="search" placeholder="搜索名称、用途或域名"><span id="chips"></span></div>
+<section class="grid" id="grid"></section>
+<div class="notice"><strong>关于低价 GPT 会员</strong><br>ChatGPT Plus 官方价 20 美元/月。X 上低价卖的共享号、拼车号容易被封，聊天记录也可能被别人看到，还常被要求交账号密码和验证码——这类网站这里不收录。看 <a href="https://help.openai.com/zh-hans-cn/articles/6950777-what-is-chatgpt-plus" target="_blank" rel="noopener">OpenAI 官方说明</a>。</div>
+<p class="sub" style="margin-top:18px">来源参考：<a href="https://threadreaderapp.com/thread/2096111500003835923.html" target="_blank" rel="noopener">X 串文镜像</a></p>
+</main>
+<button class="add" id="addBtn">＋ 添加收藏</button>
+<dialog id="dlg"><form method="dialog" id="form"><h2>添加收藏</h2>
+<label>名称<input name="name" required></label><label>网址<input name="url" required placeholder="https://example.com"></label>
+<label>说明<input name="desc"></label><label>分类<select name="cat"><option>找AI工具</option><option>搜索和学习</option><option>做内容</option><option>日常工具</option><option>其他</option></select></label>
+<div style="display:flex;gap:10px;justify-content:flex-end"><button value="cancel" formnovalidate>取消</button><button id="save" value="default">保存</button></div></form></dialog>
+<script>
+const seed=[
+["FutureTools","https://futuretools.io","发现有用的新 AI 工具","找AI工具"],["There's An AI For That","https://theresanaiforthat.com","按需求找 AI 工具，几乎什么都有","找AI工具"],["Hugging Face Spaces","https://huggingface.co/spaces","免费试社区做的 AI 模型演示","找AI工具"],
+["Perplexity","https://www.perplexity.ai","AI 搜索，直接给答案和来源","搜索和学习"],["NotebookLM","https://notebooklm.google","上传 PDF 和讲义，帮你总结学习","搜索和学习"],["Consensus","https://consensus.app","只从学术论文里找答案","搜索和学习"],["roadmap.sh","https://roadmap.sh","编程等技能的学习路线图","搜索和学习"],
+["Gamma","https://gamma.app","一句话生成 PPT 和文档","做内容"],["Napkin AI","https://www.napkin.ai","把文字变成图表和流程图","做内容"],["Ideogram","https://ideogram.ai","生成带准确文字的图片，做封面很强","做内容"],["Suno","https://suno.com","AI 生成音乐","做内容"],["ElevenLabs","https://elevenlabs.io","高质量 AI 配音和语音生成","做内容"],
+["TinyWow","https://tinywow.com","PDF、图片等日常小工具合集","日常工具"],["PDF24 Tools","https://www.pdf24.org","免费 PDF 压缩、合并、转换","日常工具"],["CloudConvert","https://cloudconvert.com","200 多种文件格式互转","日常工具"],["Unsplash","https://unsplash.com","免费高清摄影图片","日常工具"],["Pixabay","https://pixabay.com","免费图片、视频和插画素材","日常工具"],["Goblin Tools","https://goblin.tools","把大任务拆成小步骤，治拖延","日常工具"]
+].map((a,i)=>({id:"s"+i,name:a[0],url:a[1],desc:a[2],cat:a[3],star:false}));
+let items;try{items=JSON.parse(localStorage.getItem("bookmarks"))||seed}catch(e){items=seed}
+let filter="全部";
+const grid=document.getElementById("grid"),chips=document.getElementById("chips"),q=document.getElementById("q");
+function save(){localStorage.setItem("bookmarks",JSON.stringify(items))}
+function cats(){return["全部","★常用",...new Set(items.map(x=>x.cat))]}
+function render(){
+ chips.innerHTML=cats().map(c=>`<button class="chip ${c===filter?"active":""}" data-c="${c}">${c}</button>`).join(" ");
+ chips.querySelectorAll("button").forEach(b=>b.onclick=()=>{filter=b.dataset.c;render()});
+ const kw=q.value.trim().toLowerCase();
+ const list=items.filter(x=>(filter==="全部"||(filter==="★常用"?x.star:x.cat===filter))&&(!kw||(x.name+x.desc+x.url+x.cat).toLowerCase().includes(kw)))
+ .sort((a,b)=>b.star-a.star);
+ grid.innerHTML=list.map(x=>`<article class="card"><button class="star" data-star="${x.id}" title="星标常用">${x.star?"★":"☆"}</button><button class="del" data-del="${x.id}" title="删除">×</button><a href="${x.url}" target="_blank" rel="noopener">${x.name}</a><p class="desc">${x.desc||""}</p><div class="domain">${x.url.replace(/^https?:\/\//,"")}</div><span class="tag">${x.cat}</span></article>`).join("")||"<p>没有找到匹配的网站。</p>";
+ grid.querySelectorAll("[data-star]").forEach(b=>b.onclick=()=>{const x=items.find(i=>i.id===b.dataset.star);x.star=!x.star;save();render()});
+ grid.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(confirm("删除这个收藏？")){items=items.filter(i=>i.id!==b.dataset.del);save();render()}});
+}
+q.oninput=render;render();
+const dlg=document.getElementById("dlg");
+document.getElementById("addBtn").onclick=()=>dlg.showModal();
+document.getElementById("form").addEventListener("submit",e=>{
+ if(e.submitter&&e.submitter.value==="cancel")return;
+ const f=new FormData(e.target);let url=f.get("url").trim();if(!/^https?:\/\//.test(url))url="https://"+url;
+ items.unshift({id:"u"+Date.now(),name:f.get("name").trim(),url,desc:f.get("desc").trim(),cat:f.get("cat"),star:false});save();filter="全部";render();e.target.reset();
+});
+</script></body></html>
